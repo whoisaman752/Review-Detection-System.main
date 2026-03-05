@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI vs Human Review Detector</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family: 'Poppins', sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background: linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.container{
+width:420px;
+padding:30px;
+border-radius:15px;
+background: rgba(255,255,255,0.1);
+backdrop-filter: blur(15px);
+box-shadow:0 8px 30px rgba(0,0,0,0.2);
+color:white;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+font-size:26px;
+}
+
+label{
+display:block;
+margin-top:15px;
+font-weight:500;
+}
+
+textarea,input{
+width:100%;
+padding:10px;
+margin-top:6px;
+border:none;
+outline:none;
+border-radius:8px;
+background:rgba(255,255,255,0.2);
+color:white;
+}
+
+textarea::placeholder{
+color:#eee;
+}
+
+input::placeholder{
+color:#eee;
+}
+
+textarea{
+height:110px;
+resize:none;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:20px;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+background:linear-gradient(90deg,#00f2fe,#4facfe);
+color:white;
+font-weight:600;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+.result{
+margin-top:20px;
+padding:15px;
+border-radius:10px;
+display:none;
+text-align:center;
+font-weight:600;
+animation:fade 0.5s ease;
+}
+
+.ai{
+background:#ff4d4d;
+}
+
+.human{
+background:#28a745;
+}
+
+@keyframes fade{
+from{opacity:0; transform:translateY(10px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AI vs Human Review Detector</h1>
+
+<label>Enter Review</label>
+<textarea id="review_text" placeholder="Write a product review..."></textarea>
+
+<label>Rating (1-5)</label>
+<input type="number" id="overall" min="1" max="5" value="5">
+
+<label>Helpful Ratio</label>
+<input type="number" id="helpful_ratio" min="0" max="1" step="0.01" value="0">
+
+<button id="detectBtn">Detect Review</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+document.getElementById("detectBtn").onclick = async () => {
+
+const review_text = document.getElementById("review_text").value.trim()
+const overall = document.getElementById("overall").value
+const helpful_ratio = document.getElementById("helpful_ratio").value
+const result = document.getElementById("result")
+
+if(!review_text){
+alert("Please enter review text")
+return
+}
+
+result.style.display="block"
+result.innerHTML="Analyzing review..."
+
+try{
+
+const response = await fetch("http://127.0.0.1:5000/predict",{
+
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({review_text,overall,helpful_ratio})
+
+})
+
+const data = await response.json()
+
+result.innerHTML = `
+Prediction: <b>${data.prediction}</b><br><br>
+Rating: ${data.rating_value}/5<br>
+Quality: ${data.rating_description}<br><br>
+Helpfulness: ${data.helpful_description}
+`
+
+result.className="result"
+
+if(data.prediction=="AI-generated"){
+result.classList.add("ai")
+}
+else{
+result.classList.add("human")
+}
+
+}catch(err){
+
+result.innerHTML="Error connecting to server"
+
+}
+
+}
+
+</script>
+
+</body>
+</html> 
